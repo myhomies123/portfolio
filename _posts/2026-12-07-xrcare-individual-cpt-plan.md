@@ -1,24 +1,28 @@
 ---
 layout: post
-title: XRCare Individual CPT Plan - Direct Messages
-description: A detailed College Board CPT plan for designing and implementing authenticated direct messages in XRCare.
+title: XRCare Individual CPT Plan - DM Inbox Filter
+description: A detailed College Board CPT plan for a focused direct-message filtering splinter in XRCare.
 categories: ['CSP', 'CPT', 'Projects']
 author: myhomies123
 permalink: /csp/xrcare-individual-cpt-plan/
 toc: true
 ---
 
-# XRCare Individual CPT Plan: Direct Messages
+# XRCare Individual CPT Plan: DM Inbox Filter
 
-This is my makeup plan for one focused feature: **authenticated direct messages (DMs) and an inbox in XRCare**. The feature is narrow enough to explain precisely, but complete enough to demonstrate frontend UI, backend APIs, a database, authentication, algorithms, testing, and deployment.
+This is my makeup plan for one focused splinter of XRCare’s team DM feature: **filtering and displaying messages for the signed-in user in one selected conversation**. The larger DM system supplies the data; my individual CPT contribution is the reusable message-list procedure and the UI behavior controlled by its result.
 
 The current XRCare site has account authentication, articles, a survey, preferences, contact messages, and chatbot support. It does **not** yet have peer-to-peer DMs. Contact messages are an admin-facing form, not a private conversation system. The work below therefore separates what is already verified from what I will implement for the DM feature.
 
 **Project links:** [frontend repository](https://github.com/XRCare-AI/xrcare-frontend) · [backend repository](https://github.com/XRCare-AI/xrcare-backend) · [portfolio issue #4](https://github.com/myhomies123/portfolio/issues/4) · [Kanban board](https://github.com/orgs/XRCare-AI/projects/1) · [live frontend](https://xrcare-ai.github.io/xrcare-frontend/) · [live API](https://xrcare-api.opencodingsociety.com/)
 
-## 1. User problem and feature purpose
+## 1. Team feature and individual splinter
+
+XRCare is a care-support website for people exploring care resources and the care-team members who support them. The team DM feature gives a member a private conversation with an approved care-team recipient. My one-minute individual splinter is the message filter inside one selected conversation: the user chooses a search term or unread-only view, the procedure processes the message list, and the UI displays the matching messages and count.
 
 Members need a private, persistent way to ask a care-team member a question and return to the answer later. A public contact form cannot show a conversation history, unread state, recipient, or reply boundary. DMs solve that gap without exposing private messages to other users.
+
+Login is an existing prerequisite, not my selected feature; Preferences is also not my selected feature.
 
 ### DM scope
 

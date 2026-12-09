@@ -86,9 +86,9 @@ sequenceDiagram
 
 ```mermaid
 erDiagram
-    USER ||--o{ CONVERSATION_MEMBER : joins
-    CONVERSATION ||--o{ CONVERSATION_MEMBER : contains
+    USER ||--o{ CONVERSATION : participant
     CONVERSATION ||--o{ DIRECT_MESSAGE : has
+    CONVERSATION ||--o{ CONVERSATION_READ : tracks
     USER ||--o{ DIRECT_MESSAGE : sends
     USER {
         int id PK
@@ -97,10 +97,12 @@ erDiagram
     }
     CONVERSATION {
         int id PK
+        int participant_a_id FK
+        int participant_b_id FK
         datetime created_at
         datetime updated_at
     }
-    CONVERSATION_MEMBER {
+    CONVERSATION_READ {
         int conversation_id FK
         int user_id FK
         datetime last_read_at
@@ -110,7 +112,7 @@ erDiagram
         int conversation_id FK
         int sender_id FK
         text body
-        datetime created_at
+        datetime sent_at
     }
 ```
 
@@ -143,19 +145,21 @@ The UI will never display a successful message before the API confirms persisten
 ### Tables
 
 ```text
-conversations(id, created_at, updated_at)
-conversation_members(conversation_id, user_id, last_read_at)
-direct_messages(id, conversation_id, sender_id, body, created_at)
+direct_message_conversations(id, participant_a_id, participant_b_id, created_at, updated_at)
+conversation_reads(conversation_id, user_id, last_read_at)
+direct_messages(id, conversation_id, sender_id, body, sent_at)
 ```
 
-The membership table is important: it provides the authorization boundary and supports future conversations with more than two participants without redesigning the message table.
+This follows the Open Coding Society Flask DM pattern: one canonical conversation represents one pair of participants, and each message belongs to that conversation. Before creating a conversation, the backend orders the two user IDs so `(A, B)` and `(B, A)` cannot create duplicate threads. XRCare adapts that pattern by allowing a member to start a thread only with an approved care-team recipient and checking that both participants are still allowed to communicate.
+
+The small `conversation_reads` table keeps unread state separate for each participant without changing the core two-user conversation/message design.
 
 ### API contract
 
 | Method | Route | Purpose | Permission |
 | --- | --- | --- | --- |
 | `GET` | `/api/conversations` | List my conversations with preview/unread count | Signed-in member |
-| `POST` | `/api/conversations` | Start a conversation with an approved recipient | Signed-in member |
+| `POST` | `/api/conversations` | Find or start a canonical pair conversation | Signed-in member |
 | `GET` | `/api/conversations/<id>/messages` | Read ordered messages and mark thread read | Conversation member |
 | `POST` | `/api/conversations/<id>/messages` | Create a message | Conversation member |
 | `PUT` | `/api/conversations/<id>/read` | Explicitly update read time | Conversation member |
